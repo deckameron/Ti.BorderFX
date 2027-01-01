@@ -109,6 +109,13 @@ public class BorderFXEffectProxy extends KrollProxy implements Choreographer.Fra
 		if (destroyed) {
 			return;
 		}
+		// This runs posted, so the window may have been closed in the meantime.
+		// Creating a native view without a live activity crashes with a null Context.
+		Activity activity = targetProxy.getActivity();
+		if (activity == null || activity.isDestroyed()) {
+			Log.w(LCAT, "attach: target view's activity is gone, skipping");
+			return;
+		}
 		// Force creation of the native view behind the Titanium proxy
 		// (equivalent to [targetProxy view] on iOS).
 		TiUIView uiView = targetProxy.getOrCreateView();
